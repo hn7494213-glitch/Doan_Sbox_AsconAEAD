@@ -1,0 +1,386 @@
+ *  Executing task: C:\Users\Acer\.platformio\penv\Scripts\platformio.exe device monitor 
+
+--- Terminal on COM6 | 115200 8-N-1
+--- Available filters and text transformations: debug, default, direct, esp32_exception_decoder, hexlify, log2file, nocontrol, printable, send_on_enter, time
+--- More details at https://bit.ly/pio-monitor-filters
+--- Quit: Ctrl+C | Menu: Ctrl+T | Help: Ctrl+T followed by Ctrl+H
+ets Jul 29 2019 12:21:46
+
+rst:0x1 (POWERON_RESET),boot:0x13 (SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:4640
+load:0x40078000,len:15632
+load:0x40080400,len:3164
+entry 0x4008059c
+
+============================================================
+      ASCON-AEAD128 (NIST SP 800-232) ESP32 - S-BOX EVALUATION
+============================================================
+Ascon gốc + Ascon2 + Ascon3 + Ascon4
+Kiểm tra mã hóa, giải mã, xác thực, dữ liệu bị sửa
+và đo hiệu năng trên ESP32.
+
+============================================================
+                 THÔNG TIN THỰC NGHIỆM
+============================================================
+Chip: ESP32-D0WD-V3
+CPU frequency: 240 MHz
+Flash size: 4194304 bytes
+Free heap: 282256 bytes
+LED_PIN: GPIO2
+RELAY_PIN: GPIO26
+Relay kích mức: LOW
+LED/relay giữ BẬT sau mỗi tình huống xác thực thành công: 3000 ms
+
+>>> Nhấn nút BOOT trên board để bắt đầu...
+>>> Bắt đầu!
+
+============================================================
+     NHẬN BẢN MÃ TỪ ĐIỆN THOẠI QUA WI-FI (điện thoại mã hóa)
+============================================================
+[WiFi] Mạng: ESP32_ASCON | Mật khẩu: 12345678
+[WiFi] Mở trình duyệt trên điện thoại: http://192.168.4.1
+[WiFi] Đang chờ dữ liệu (tối đa 180 giây, nhấn BOOT để bỏ qua)...
+E (47746) wifi_init_default: netstack cb reg failed with 12308
+[WiFi] ESP32 ĐÃ NHẬN DỮ LIỆU từ điện thoại (nonce, AD, bản mã, tag).
+nonce nhận:  0x2fd733f17fb217fcf209266edaaa74cc (16 bytes)
+ass.data nhận: 0x6173736f63696174652d64617461 (14 bytes)
+ciphertext nhận: 0xecfa518166 (5 bytes)
+tag nhận:    0xe3ca7cde3331104abfb18c015d0207d8 (16 bytes)
+
+=== Demo giải mã dùng Ascon-AEAD128 (NIST SP 800-232) với ascon2 (dữ liệu nhận từ điện thoại) ===
+key:           0x684c3bbe7d59201c9417649e8d88f5a3 (16 bytes)
+nonce:         0x2fd733f17fb217fcf209266edaaa74cc (16 bytes)
+ass.data:      0x6173736f63696174652d64617461 (14 bytes)
+ciphertext:    0xecfa518166 (5 bytes)
+tag:           0xe3ca7cde3331104abfb18c015d0207d8 (16 bytes)
+received:      0x4153434f4e (5 bytes)
+Authentication: ĐẠT
+>>> Bản rõ khôi phục (điện thoại đã nhập): ASCON
+
+=== Kiểm thử chức năng cho Ascon-AEAD128 (NIST SP 800-232) với Ascon2 (dữ liệu nhận) ===
+Trường hợp                 CT(B)  AD(B) Tag đúng Lật bit CT Lật bit tag Tổng thể
+--------------------------------------------------------------------------------------------
+Dữ liệu từ điện thoại      5     14     ĐẠT      ĐẠT       ĐẠT    ĐẠT
+
+Vị trí gây sai hỏng được sử dụng:
+- Lật 1 bit bản mã: ciphertext[0] ^= 0x01
+- Lật 1 bit thẻ xác thực: tag[-1] ^= 0x01
+
+Kết quả tổng thể: ĐẠT
+[WiFi] Wi-Fi đã TẮT. Free heap: 260912 bytes
+[WiFi] Tiếp tục các phần kiểm thử như cũ...
+DEBUG: relay GPIO26 level = 1 (mong đợi 1 khi TẮT / không kích hoạt)
+
+============================================================
+   3 TINH HUONG XAC THUC (hop le / sua ciphertext / sua tag)
+============================================================
+
+--- Ascon ---
+[TH1] AUTHENTICATION SUCCESS
+      LED GPIO2: BAT | Relay GPIO26: KICH HOAT
+      Mong doi: THANH CONG | Thuc te: THANH CONG | PASS
+[TH2] Lat bit 0 cua ciphertext[0], giu nguyen tag
+[TH2] AUTHENTICATION FAILED: CIPHERTEXT TAMPERED
+      LED GPIO2: TAT | Relay GPIO26: KHONG KICH HOAT
+      Mong doi: TU CHOI | Thuc te: TU CHOI | Plaintext dau ra: RONG | PASS
+[TH3] Lat bit 0 cua byte cuoi cung cua tag, giu nguyen ciphertext
+[TH3] AUTHENTICATION FAILED: TAG TAMPERED
+      LED GPIO2: TAT | Relay GPIO26: KHONG KICH HOAT
+      Mong doi: TU CHOI | Thuc te: TU CHOI | Plaintext dau ra: RONG | PASS
+
+--- Ascon2 ---
+[TH1] AUTHENTICATION SUCCESS
+      LED GPIO2: BAT | Relay GPIO26: KICH HOAT
+      Mong doi: THANH CONG | Thuc te: THANH CONG | PASS
+[TH2] Lat bit 0 cua ciphertext[0], giu nguyen tag
+[TH2] AUTHENTICATION FAILED: CIPHERTEXT TAMPERED
+      LED GPIO2: TAT | Relay GPIO26: KHONG KICH HOAT
+      Mong doi: TU CHOI | Thuc te: TU CHOI | Plaintext dau ra: RONG | PASS
+[TH3] Lat bit 0 cua byte cuoi cung cua tag, giu nguyen ciphertext
+[TH3] AUTHENTICATION FAILED: TAG TAMPERED
+      LED GPIO2: TAT | Relay GPIO26: KHONG KICH HOAT
+      Mong doi: TU CHOI | Thuc te: TU CHOI | Plaintext dau ra: RONG | PASS
+
+--- Ascon3 ---
+[TH1] AUTHENTICATION SUCCESS
+      LED GPIO2: BAT | Relay GPIO26: KICH HOAT
+      Mong doi: THANH CONG | Thuc te: THANH CONG | PASS
+[TH2] Lat bit 0 cua ciphertext[0], giu nguyen tag
+[TH2] AUTHENTICATION FAILED: CIPHERTEXT TAMPERED
+      LED GPIO2: TAT | Relay GPIO26: KHONG KICH HOAT
+      Mong doi: TU CHOI | Thuc te: TU CHOI | Plaintext dau ra: RONG | PASS
+[TH3] Lat bit 0 cua byte cuoi cung cua tag, giu nguyen ciphertext
+[TH3] AUTHENTICATION FAILED: TAG TAMPERED
+      LED GPIO2: TAT | Relay GPIO26: KHONG KICH HOAT
+      Mong doi: TU CHOI | Thuc te: TU CHOI | Plaintext dau ra: RONG | PASS
+
+--- Ascon4 ---
+[TH1] AUTHENTICATION SUCCESS
+      LED GPIO2: BAT | Relay GPIO26: KICH HOAT
+      Mong doi: THANH CONG | Thuc te: THANH CONG | PASS
+[TH2] Lat bit 0 cua ciphertext[0], giu nguyen tag
+[TH2] AUTHENTICATION FAILED: CIPHERTEXT TAMPERED
+      LED GPIO2: TAT | Relay GPIO26: KHONG KICH HOAT
+      Mong doi: TU CHOI | Thuc te: TU CHOI | Plaintext dau ra: RONG | PASS
+[TH3] Lat bit 0 cua byte cuoi cung cua tag, giu nguyen ciphertext
+[TH3] AUTHENTICATION FAILED: TAG TAMPERED
+      LED GPIO2: TAT | Relay GPIO26: KHONG KICH HOAT
+      Mong doi: TU CHOI | Thuc te: TU CHOI | Plaintext dau ra: RONG | PASS
+
+Luu y: 'AUTHENTICATION FAILED' o TH2/TH3 la ket qua MONG DOI (co chu dich sua du lieu),
+       khong phai loi thuat toan. Chi bao FAIL khi he thong chap nhan du lieu bi sua.
+
+=== KAT Ascon-AEAD128 (S-box gốc): key = 000102..0f, nonce = 101112..1f ===
+Count = 1    PT= 0 B AD= 0 B
+  CT tính được: 0x4f9c278211bec9316bf68f46ee8b2ec6 (16 bytes)
+  CT kỳ vọng: 0x4f9c278211bec9316bf68f46ee8b2ec6 (16 bytes)
+  -> PASS
+Count = 2    PT= 0 B AD= 1 B
+  CT tính được: 0xcccb674fe18a09a285d6ab11b35675c0 (16 bytes)
+  CT kỳ vọng: 0xcccb674fe18a09a285d6ab11b35675c0 (16 bytes)
+  -> PASS
+Count = 34   PT= 1 B AD= 0 B
+  CT tính được: 0xe8dd576aba1cd3e6fc704de02aedb79588 (17 bytes)
+  CT kỳ vọng: 0xe8dd576aba1cd3e6fc704de02aedb79588 (17 bytes)
+  -> PASS
+Count = 545  PT=16 B AD=16 B
+  CT tính được: 0x6373ebb28be97c9bac090cf399c13ef13abfc0d209e8f4844c90814d13f32c59 (32 bytes)
+  CT kỳ vọng: 0x6373ebb28be97c9bac090cf399c13ef13abfc0d209e8f4844c90814d13f32c59 (32 bytes)
+  -> PASS
+KAT: PASS
+
+=== Kiểm tra S-box (LUT 32 giá trị, song ánh) ===
+Ascon gốc LUT: 04 0b 1f 14 1a 15 09 02 1b 05 08 12 1d 03 06 1c 1e 13 07 0e 00 0d 11 18 10 0c 01 19 16 0a 0f 17
+  Song ánh (32 đầu ra khác nhau): ĐẠT
+  Khớp LUT chính thức của Ascon: ĐẠT
+Ascon2 LUT: 00 1e 1d 02 1b 0c 04 12 17 03 18 0d 08 15 05 19 0f 01 06 09 11 16 1a 1c 10 14 0b 0e 0a 07 13 1f
+  Song ánh (32 đầu ra khác nhau): ĐẠT
+  Khớp LUT tham chiếu: ĐẠT
+Ascon3 LUT: 1f 0b 16 01 0d 18 02 14 1a 06 11 0e 04 19 09 17 15 10 0c 0a 03 07 1c 1b 08 05 13 1d 12 1e 0f 00
+  Song ánh (32 đầu ra khác nhau): ĐẠT
+  Khớp LUT tham chiếu: ĐẠT
+Ascon4 LUT: 1f 04 08 12 10 1a 05 0e 01 16 15 03 0a 0c 1c 1b 02 09 0d 07 0b 11 06 1d 14 13 18 1e 19 0f 17 00
+  Song ánh (32 đầu ra khác nhau): ĐẠT
+  Khớp LUT tham chiếu: ĐẠT
+
+=== Demo mã hóa và giải mã dùng Ascon-AEAD128 (NIST SP 800-232) với ascon ===
+key:           0x684c3bbe7d59201c9417649e8d88f5a3 (16 bytes)
+nonce:         0x4f56bc202cf3def06879d2f3d1992ea0 (16 bytes)
+plaintext:     0x4153434f4e (5 bytes)
+ass.data:      0x6173736f63696174652d64617461 (14 bytes)
+ciphertext:    0x3bb725499d (5 bytes)
+tag:           0x01749e63a67259a0544bf7b2650f8341 (16 bytes)
+received:      0x4153434f4e (5 bytes)
+Authentication: ĐẠT
+Đèn: SÁNG
+
+=== Demo mã hóa và giải mã dùng Ascon-AEAD128 (NIST SP 800-232) với ascon2 ===
+key:           0x684c3bbe7d59201c9417649e8d88f5a3 (16 bytes)
+nonce:         0x4f56bc202cf3def06879d2f3d1992ea0 (16 bytes)
+plaintext:     0x4153434f4e (5 bytes)
+ass.data:      0x6173736f63696174652d64617461 (14 bytes)
+ciphertext:    0xfdc53e0f41 (5 bytes)
+tag:           0x050deca2f7164b7f9f24ae9da4ee9b97 (16 bytes)
+received:      0x4153434f4e (5 bytes)
+Authentication: ĐẠT
+Đèn: SÁNG
+
+=== Demo mã hóa và giải mã dùng Ascon-AEAD128 (NIST SP 800-232) với ascon3 ===
+key:           0x684c3bbe7d59201c9417649e8d88f5a3 (16 bytes)
+nonce:         0x4f56bc202cf3def06879d2f3d1992ea0 (16 bytes)
+plaintext:     0x4153434f4e (5 bytes)
+ass.data:      0x6173736f63696174652d64617461 (14 bytes)
+ciphertext:    0x7134fe94fb (5 bytes)
+tag:           0x21df072c2cca6787b08eaf865c890ba0 (16 bytes)
+received:      0x4153434f4e (5 bytes)
+Authentication: ĐẠT
+Đèn: SÁNG
+
+=== Demo mã hóa và giải mã dùng Ascon-AEAD128 (NIST SP 800-232) với ascon4 ===
+key:           0x684c3bbe7d59201c9417649e8d88f5a3 (16 bytes)
+nonce:         0x4f56bc202cf3def06879d2f3d1992ea0 (16 bytes)
+plaintext:     0x4153434f4e (5 bytes)
+ass.data:      0x6173736f63696174652d64617461 (14 bytes)
+ciphertext:    0xcb773048c3 (5 bytes)
+tag:           0xc9c447ff038129fe75e87abb956173bd (16 bytes)
+received:      0x4153434f4e (5 bytes)
+Authentication: ĐẠT
+Đèn: SÁNG
+
+=== Kiểm thử chức năng cho Ascon-AEAD128 (NIST SP 800-232) với Ascon gốc ===
+Trường hợp                 PT(B)  AD(B) Khôi phục Tag đúng Lật bit CT Lật bit tag Tổng thể
+--------------------------------------------------------------------------------------------------------------
+Bản rõ ngắn, AD rỗng         5      0     ĐẠT     ĐẠT      ĐẠT       ĐẠT    ĐẠT
+Bản rõ ngắn, AD khác rỗng      5     14     ĐẠT     ĐẠT      ĐẠT       ĐẠT    ĐẠT
+Bản rõ dài, AD rỗng        1024      0     ĐẠT     ĐẠT      ĐẠT       ĐẠT    ĐẠT
+Bản rõ dài, AD khác rỗng   1024     24     ĐẠT     ĐẠT      ĐẠT       ĐẠT    ĐẠT
+
+Vị trí gây sai hỏng được sử dụng:
+- Lật 1 bit bản mã: ciphertext[0] ^= 0x01
+- Lật 1 bit thẻ xác thực: tag[-1] ^= 0x01
+
+Kết quả tổng thể: ĐẠT
+
+=== Kiểm thử chức năng cho Ascon-AEAD128 (NIST SP 800-232) với Ascon2 ===
+Trường hợp                 PT(B)  AD(B) Khôi phục Tag đúng Lật bit CT Lật bit tag Tổng thể
+--------------------------------------------------------------------------------------------------------------
+Bản rõ ngắn, AD rỗng         5      0     ĐẠT     ĐẠT      ĐẠT       ĐẠT    ĐẠT
+Bản rõ ngắn, AD khác rỗng      5     14     ĐẠT     ĐẠT      ĐẠT       ĐẠT    ĐẠT
+Bản rõ dài, AD rỗng        1024      0     ĐẠT     ĐẠT      ĐẠT       ĐẠT    ĐẠT
+Bản rõ dài, AD khác rỗng   1024     24     ĐẠT     ĐẠT      ĐẠT       ĐẠT    ĐẠT
+
+Vị trí gây sai hỏng được sử dụng:
+- Lật 1 bit bản mã: ciphertext[0] ^= 0x01
+- Lật 1 bit thẻ xác thực: tag[-1] ^= 0x01
+
+Kết quả tổng thể: ĐẠT
+
+=== Kiểm thử chức năng cho Ascon-AEAD128 (NIST SP 800-232) với Ascon3 ===
+Trường hợp                 PT(B)  AD(B) Khôi phục Tag đúng Lật bit CT Lật bit tag Tổng thể
+--------------------------------------------------------------------------------------------------------------
+Bản rõ ngắn, AD rỗng         5      0     ĐẠT     ĐẠT      ĐẠT       ĐẠT    ĐẠT
+Bản rõ ngắn, AD khác rỗng      5     14     ĐẠT     ĐẠT      ĐẠT       ĐẠT    ĐẠT
+Bản rõ dài, AD rỗng        1024      0     ĐẠT     ĐẠT      ĐẠT       ĐẠT    ĐẠT
+Bản rõ dài, AD khác rỗng   1024     24     ĐẠT     ĐẠT      ĐẠT       ĐẠT    ĐẠT
+
+Vị trí gây sai hỏng được sử dụng:
+- Lật 1 bit bản mã: ciphertext[0] ^= 0x01
+- Lật 1 bit thẻ xác thực: tag[-1] ^= 0x01
+
+Kết quả tổng thể: ĐẠT
+
+=== Kiểm thử chức năng cho Ascon-AEAD128 (NIST SP 800-232) với Ascon4 ===
+Trường hợp                 PT(B)  AD(B) Khôi phục Tag đúng Lật bit CT Lật bit tag Tổng thể
+--------------------------------------------------------------------------------------------------------------
+Bản rõ ngắn, AD rỗng         5      0     ĐẠT     ĐẠT      ĐẠT       ĐẠT    ĐẠT
+Bản rõ ngắn, AD khác rỗng      5     14     ĐẠT     ĐẠT      ĐẠT       ĐẠT    ĐẠT
+Bản rõ dài, AD rỗng        1024      0     ĐẠT     ĐẠT      ĐẠT       ĐẠT    ĐẠT
+Bản rõ dài, AD khác rỗng   1024     24     ĐẠT     ĐẠT      ĐẠT       ĐẠT    ĐẠT
+
+Vị trí gây sai hỏng được sử dụng:
+- Lật 1 bit bản mã: ciphertext[0] ^= 0x01
+- Lật 1 bit thẻ xác thực: tag[-1] ^= 0x01
+
+Kết quả tổng thể: ĐẠT
+
+============================================================
+          ĐÁNH GIÁ HIỆU NĂNG TRÊN ESP32
+============================================================
+Số lần đo: 100 (sau 5 lần warm-up)
+Bản rõ: 5 byte, AD: 14 byte, thời gian trung bình mỗi lần (us)
+
+Phiên bản        Mã hóa TB (us)   Giải mã TB (us)
+-----------------------------------------------------------
+Ascon gốc                      424                  402
+Ascon2                           493                  468
+Ascon3                           454                  432
+Ascon4                           465                  443
+
+========== DANH GIA HIEU NANG ASCON-AEAD ==========
+Moi cau hinh: 100 lan do sau 5 lan khoi dong, AD co dinh 14 byte, trung binh bang micros().
+Luu y: thoi gian gom ca cap phat vector, padding, khoi tao, finalization;
+       day KHONG phai thoi gian rieng cua S-box.
+
+Kich thuoc ban ro: 5 byte | AD: 14 byte
+(Dung lai ket qua bai do 5 byte o tren de doi chieu, khong do lai)
+Phien ban | Ma hoa trung binh (us) | Giai ma trung binh (us) | Thong luong ma hoa (KB/s)
+----------+------------------------+-------------------------+--------------------------
+Ascon     |                    424 |                     402 |                     11.52
+Ascon2    |                    493 |                     468 |                      9.90
+Ascon3    |                    454 |                     432 |                     10.76
+Ascon4    |                    465 |                     443 |                     10.50
+
+Kich thuoc ban ro: 64 byte | AD: 14 byte
+Phien ban | Ma hoa trung binh (us) | Giai ma trung binh (us) | Thong luong ma hoa (KB/s)
+----------+------------------------+-------------------------+--------------------------
+Ascon     |                    758 |                     727 |                     82.45
+Ascon2    |                    870 |                     843 |                     71.84
+Ascon3    |                    819 |                     788 |                     76.31
+Ascon4    |                    826 |                     803 |                     75.67
+
+Kich thuoc ban ro: 256 byte | AD: 14 byte
+Phien ban | Ma hoa trung binh (us) | Giai ma trung binh (us) | Thong luong ma hoa (KB/s)
+----------+------------------------+-------------------------+--------------------------
+Ascon     |                   1756 |                    1714 |                    142.37
+Ascon2    |                   2006 |                    1968 |                    124.63
+Ascon3    |                   1909 |                    1866 |                    130.96
+Ascon4    |                   1913 |                    1879 |                    130.68
+
+Kich thuoc ban ro: 1024 byte | AD: 14 byte
+Phien ban | Ma hoa trung binh (us) | Giai ma trung binh (us) | Thong luong ma hoa (KB/s)
+----------+------------------------+-------------------------+--------------------------
+Ascon     |                   5748 |                    5662 |                    173.97
+Ascon2    |                   6551 |                    6468 |                    152.65
+Ascon3    |                   6267 |                    6181 |                    159.57
+Ascon4    |                   6263 |                    6185 |                    159.67
+
+Kich thuoc ban ro: 2048 byte | AD: 14 byte
+Phien ban | Ma hoa trung binh (us) | Giai ma trung binh (us) | Thong luong ma hoa (KB/s)
+----------+------------------------+-------------------------+--------------------------
+Ascon     |                  11084 |                   10926 |                    180.44
+Ascon2    |                  12625 |                   12469 |                    158.42
+Ascon3    |                  12092 |                   11933 |                    165.40
+Ascon4    |                  12078 |                   11927 |                    165.59
+
+--- CSV (copy vao Excel, tach cot theo dau phay) ---
+ban_ro_byte,phien_ban,ma_hoa_us,giai_ma_us,thong_luong_KBps
+5,Ascon,424,402,11.52
+5,Ascon2,493,468,9.90
+5,Ascon3,454,432,10.76
+5,Ascon4,465,443,10.50
+64,Ascon,758,727,82.45
+64,Ascon2,870,843,71.84
+64,Ascon3,819,788,76.31
+64,Ascon4,826,803,75.67
+256,Ascon,1756,1714,142.37
+256,Ascon2,2006,1968,124.63
+256,Ascon3,1909,1866,130.96
+256,Ascon4,1913,1879,130.68
+1024,Ascon,5748,5662,173.97
+1024,Ascon2,6551,6468,152.65
+1024,Ascon3,6267,6181,159.57
+1024,Ascon4,6263,6185,159.67
+2048,Ascon,11084,10926,180.44
+2048,Ascon2,12625,12469,158.42
+2048,Ascon3,12092,11933,165.40
+2048,Ascon4,12078,11927,165.59
+--- Het CSV ---
+So kich thuoc do day du: 5/5
+
+============================================================
+                 TỔNG KẾT KIỂM TRA
+============================================================
+KAT Ascon-AEAD128 (vector từ file KAT chính thức): PASS
+S-box gốc khớp LUT chính thức:                  ĐẠT
+Song ánh Ascon gốc:                             ĐẠT
+Song ánh Ascon2    :                             ĐẠT
+Song ánh Ascon3    :                             ĐẠT
+Song ánh Ascon4    :                             ĐẠT
+LUT tham chiếu Ascon2: ĐẠT
+LUT tham chiếu Ascon3: ĐẠT
+LUT tham chiếu Ascon4: ĐẠT
+Tinh huong 1 (thanh cong)      Ascon  : DAT (LED/relay da bat)
+Tinh huong 1 (thanh cong)      Ascon2 : DAT (LED/relay da bat)
+Tinh huong 1 (thanh cong)      Ascon3 : DAT (LED/relay da bat)
+Tinh huong 1 (thanh cong)      Ascon4 : DAT (LED/relay da bat)
+Tinh huong 2 (sua ciphertext)  Ascon  : DAT (bi tu choi dung nhu mong doi)
+Tinh huong 2 (sua ciphertext)  Ascon2 : DAT (bi tu choi dung nhu mong doi)
+Tinh huong 2 (sua ciphertext)  Ascon3 : DAT (bi tu choi dung nhu mong doi)
+Tinh huong 2 (sua ciphertext)  Ascon4 : DAT (bi tu choi dung nhu mong doi)
+Tinh huong 3 (sua tag)         Ascon  : DAT (bi tu choi dung nhu mong doi)
+Tinh huong 3 (sua tag)         Ascon2 : DAT (bi tu choi dung nhu mong doi)
+Tinh huong 3 (sua tag)         Ascon3 : DAT (bi tu choi dung nhu mong doi)
+Tinh huong 3 (sua tag)         Ascon4 : DAT (bi tu choi dung nhu mong doi)
+Mã hóa/giải mã/xác thực/lật bit:                TẤT CẢ ĐẠT
+Lưu ý: 3 S-box mới là biến thể nghiên cứu, không còn là Ascon-AEAD128 chuẩn.
+
+============================================================
+                 HOÀN TẤT THỰC NGHIỆM
+============================================================
+Kết quả chung: TẤT CẢ ĐẠT
+LED: TẮT (đã hoàn tất)
+Relay: TẮT (đã hoàn tất)
+Hoàn tất. ESP32 vào deep sleep (bấm BOOT để chạy lại).
